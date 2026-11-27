@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control y Administración de Ahorros</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="encabezado">
+    <h1>Control y Administración de Ahorros</h1>
+    <p>Gestiona tus ingresos, retiros y metas de ahorro personal</p>
+  </header>
+
+  <main class="contenedor">
+    <!-- 1. Dashboard / Panel Principal -->
+    <section aria-labelledby="titulo-panel" class="panel-resumen">
+      <h2 id="titulo-panel">Panel Principal</h2>
+
+      <div class="tarjetas-resumen">
+        <article class="tarjeta">
+          <h3>Saldo Disponible</h3>
+          <p id="saldo-actual">$0.00</p>
+        </article>
+
+        <article class="tarjeta">
+          <h3>Total Ingresado</h3>
+          <p id="total-ingresos">$0.00</p>
+        </article>
+
+        <article class="tarjeta">
+          <h3>Total Retirado</h3>
+          <p id="total-retiros">$0.00</p>
+        </article>
+
+        <article class="tarjeta">
+          <h3>Progreso de Meta</h3>
+          <p id="texto-meta">Sin meta definida</p>
+          <progress id="barra-meta" value="0" max="100"></progress>
+          <span id="porcentaje-meta">0%</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. Configuración / Edición de Meta de Ahorro -->
+    <section aria-labelledby="titulo-meta" class="seccion-meta">
+      <h2 id="titulo-meta">Meta de Ahorro</h2>
+      <form id="form-meta" novalidate>
+        <div class="campo">
+          <label for="nombre-meta">Nombre de la meta:</label>
+          <input type="text" id="nombre-meta" placeholder="Ej. Fondo de emergencia" required />
+        </div>
+
+        <div class="campo">
+          <label for="monto-meta">Monto objetivo ($):</label>
+          <input type="number" id="monto-meta" min="1" step="0.01" placeholder="Ej. 500.00" required />
+        </div>
+
+        <button type="submit">Guardar Meta</button>
+      </form>
+      <p id="mensaje-meta" role="alert" aria-live="polite"></p>
+    </section>
+
+    <!-- 3. Formulario de Registro / Modificación de Movimientos -->
+    <section aria-labelledby="titulo-registro" class="seccion-registro">
+      <h2 id="titulo-registro">Registrar Movimiento</h2>
+      <form id="form-movimiento" novalidate>
+        <input type="hidden" id="movimiento-id" />
+
+        <div class="campo">
+          <label for="tipo-movimiento">Tipo de movimiento:</label>
+          <select id="tipo-movimiento" required>
+            <option value="">Selecciona una opción...</option>
+            <option value="ingreso">Ingreso / Ahorro</option>
+            <option value="retiro">Retiro / Gasto</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="monto-movimiento">Monto ($):</label>
+          <input type="number" id="monto-movimiento" min="0.01" step="0.01" placeholder="Ej. 25.00" required />
+        </div>
+
+        <div class="campo">
+          <label for="descripcion-movimiento">Descripción:</label>
+          <input type="text" id="descripcion-movimiento" maxlength="80" placeholder="Ej. Ahorro semanal" required />
+        </div>
+
+        <div class="campo">
+          <label for="fecha-movimiento">Fecha:</label>
+          <input type="date" id="fecha-movimiento" required />
+        </div>
+
+        <div class="acciones-form">
+          <button type="submit" id="btn-guardar-movimiento">Guardar Movimiento</button>
+          <button type="button" id="btn-cancelar-edicion" hidden>Cancelar Edición</button>
+        </div>
+      </form>
+      <p id="mensaje-movimiento" role="alert" aria-live="polite"></p>
+    </section>
+
+    <!-- 4. Tabla Dinámica de Movimientos -->
+    <section aria-labelledby="titulo-tabla" class="seccion-tabla">
+      <h2 id="titulo-tabla">Historial de Movimientos</h2>
+
+      <div class="filtros">
+        <label for="filtro-tipo">Filtrar por tipo:</label>
+        <select id="filtro-tipo">
+          <option value="todos">Todos</option>
+          <option value="ingreso">Solo Ingresos</option>
+          <option value="retiro">Solo Retiros</option>
+        </select>
+
+        <label for="buscar-descripcion">Buscar:</label>
+        <input type="text" id="buscar-descripcion" placeholder="Buscar por descripción..." />
+      </div>
+
+      <div class="tabla-responsive">
+        <table id="tabla-movimientos">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Descripción</th>
+              <th>Monto ($)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla">
+            <!-- Filas generadas dinámicamente desde main.js -->
+          </tbody>
+        </table>
+      </div>
+      <p id="mensaje-tabla-vacia">Aún no hay movimientos registrados.</p>
+    </section>
+
+    <!-- 5. Módulo de Reportes / Resumen -->
+    <section aria-labelledby="titulo-reporte" class="seccion-reporte">
+      <h2 id="titulo-reporte">Resumen y Reporte</h2>
+      <div id="contenido-reporte">
+        <p>Total de operaciones registradas: <strong id="reporte-cantidad">0</strong></p>
+        <p>Promedio por ingreso: <strong id="reporte-promedio-ingreso">$0.00</strong></p>
+        <p>Monto restante para la meta: <strong id="reporte-restante-meta">$0.00</strong></p>
+      </div>
+      <div class="acciones-reporte">
+        <button type="button" id="btn-exportar-json">Exportar Respaldo (JSON)</button>
+        <button type="button" id="btn-reiniciar-datos">Reiniciar Datos</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Proyecto Universitario - Bases de la Programación e Innovación (UNITEC)</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
